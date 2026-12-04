@@ -1,0 +1,11 @@
+Question (answer as of {as_of}): {question}
+Evidence, each with id, text, source sentence, status and path: {evidence}
+
+Rules:
+- Use only this evidence.
+- Support may come from claims with status valid or corrected (state the correction).
+- contested, concern or at_risk may be used only with a stated warning.
+- Never use retracted or superseded claims as support; list them under warnings.
+- If usable evidence is insufficient, set abstain to true and say why.
+Return {"abstain": false, "answer": "", "support_ids": [], "warnings":
+[{"id": "", "why": ""}], "reasoning_path": []}

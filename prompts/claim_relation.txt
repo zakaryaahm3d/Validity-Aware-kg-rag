@@ -1,0 +1,13 @@
+Claim A ({date_a}, {design_a}): {claim_a}
+Source: {sentence_a}
+Claim B ({date_b}, {design_b}): {claim_b}
+Source: {sentence_b}
+
+How does B relate to A?
+- supports: same question, consistent result
+- refutes: same question and comparable setting, incompatible result
+- extends: builds on A in a new setting or scope
+- supersedes: B is later, addresses the same question with clearly stronger
+  evidence, and replaces A's conclusion. Newer alone is NOT enough.
+- unrelated: none of these, or settings are not comparable
+Return {"relation": "", "reason": "", "confidence": 0.0}

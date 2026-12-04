@@ -1,0 +1,4 @@
+Question: {question}
+If an answer depends on a missing detail (disease subtype, population or model,
+intervention, outcome), ask for it. At most 3 questions, fewer is better.
+Return {"questions": []}

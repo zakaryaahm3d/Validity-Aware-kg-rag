@@ -1,0 +1,7 @@
+Extract the findings this paper itself reports. Skip background, citations of
+others, methods and speculation about future work.
+For each: {"text": one self-contained sentence, "source_sentence": exact copy from
+the input, "entities": [], "direction": "increase|decrease|association|no_effect|other",
+"population_or_model": "", "hedged": true|false}
+Return a JSON list. If there are none, return [].
+TEXT: {section_text}

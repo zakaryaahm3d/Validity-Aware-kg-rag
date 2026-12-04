@@ -1,0 +1,4 @@
+These claims conflict or leave a gap: {claims_with_status_and_paths}
+Propose one testable hypothesis that does not rest on retracted claims.
+Return {"hypothesis": "", "based_on_ids": [], "prediction": "",
+"what_would_refute_it": "", "minimal_study_design": "", "open_risks": []}

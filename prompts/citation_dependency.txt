@@ -1,0 +1,11 @@
+Citing claim: {claim}
+Citation context: {context}
+Cited paper's finding: {cited_claim}
+
+Does the citing claim depend on the cited finding being true?
+- relies_on: the claim or its experiment builds on it
+- mentions: background or one of many references
+- disputes: it questions or contradicts the finding
+- unclear
+Do not use any knowledge of whether the cited paper was retracted.
+Return {"label": "", "evidence_span": "", "confidence": 0.0}
