@@ -2,6 +2,10 @@
 python -m vakg count CSV "term" ...    rough keyword count (title and subject)
 python -m vakg subtopics CSV           non-coding RNA retractions split by cancer type
 python -m vakg rwstats CSV             what the Retraction Watch file contains
+python -m vakg ingest CSV OUT_DIR cancers [n_random n_retracted]
+                                       P1 pipeline, e.g. gastric,lung (cached, resumable)
+python -m vakg timetravel OUT_DIR CSV YYYY-MM-DD
+                                       I1: real time-travel candidates for a snapshot date
 """
 import sys
 from datetime import date
@@ -39,6 +43,24 @@ elif args[:1] == ["subtopics"] and len(args) == 2:
         print(f"{name}: {n} ({bad})")
 elif args[:1] == ["rwstats"] and len(args) == 2:
     rwstats(args[1])
+elif args[:1] == ["ingest"] and len(args) >= 4:
+    import json
+    from .ingest import ingest_corpus
+    nr, nt = (int(args[4]), int(args[5])) if len(args) >= 6 else (150, 100)
+    print(json.dumps(ingest_corpus(args[3].split(","), args[2], args[1], nr, nt), indent=1))
+elif args[:1] == ["timetravel"] and len(args) == 4:
+    import json
+    from collections import Counter
+    from pathlib import Path
+
+    from .benchmark import time_travel_candidates
+    from .retraction import NoticeIndex, load_notices
+    out = Path(args[1])
+    papers = [json.loads(line) for line in (out / "papers.jsonl").read_text(encoding="utf-8").splitlines()]
+    index = NoticeIndex(load_notices(args[2])[0])
+    found = time_travel_candidates(papers, index, date.fromisoformat(args[3]))
+    print(len(found), "candidates (Retraction Watch only); by reason class:",
+          dict(Counter(c["reason_class"] for c in found)))
 elif args in ([], ["demo"]):
     demo()
 else:

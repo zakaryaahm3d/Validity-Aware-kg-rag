@@ -46,6 +46,10 @@ Also repeat the novelty search at the start of January and February.
 
 ## 4. Benchmark rules
 
+- **Primary set (I1):** freeze at a snapshot date T (proposed 2024-01-01). Real questions use papers published by T whose retraction notice is dated after T. Injected retractions stay as a secondary set.
+- **Flip pairs (I6):** each real question has an `as_of` before and after the notice; the answer must change if and only if supporting evidence changed.
+- **Control:** every question also runs without retrieval, to measure poisoning (I2) and to detect pre-training knowledge of the retraction.
+
 - Each question stores: text, `as_of` date, gold answer before and after the status change, supporting claim IDs, event type, and `real` or `injected`.
 - Split by retracted paper, so one retraction never appears in both dev and test.
 - Report real and injected sets separately.

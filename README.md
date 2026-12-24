@@ -3,9 +3,8 @@
 A biomedical literature assistant that tracks whether claims are still valid, answers
 with an evidence path, and abstains when evidence is stale.
 
-**Status:** skeleton plus the first part of P1. Retraction Watch loading, matching and
-ledger events work and are tested on fixtures. Downloads, extraction, search, answering and
-the benchmark are not built yet. See `TASKS.md`.
+**Status:** P1 pipeline runs on real data (see `docs/p1_pilot_report.md`) and ideas I1 to I6 are in code with tests.
+Claim extraction, search, answering and the benchmark runner still need a model and budget. See `TASKS.md`.
 
 ## Quick start (Python 3.10+, nothing to install)
 
@@ -13,6 +12,8 @@ the benchmark are not built yet. See `TASKS.md`.
     python -m unittest discover -s tests -v
     python -m vakg rwstats data/retraction_watch.csv
     python -m vakg subtopics data/retraction_watch.csv
+    python -m vakg ingest data/retraction_watch.csv data/pilot gastric 150 100   # needs internet; resumable
+    python -m vakg timetravel data/pilot data/retraction_watch.csv 2024-01-01
 
 Get the CSV: <https://gitlab.com/crossref/retraction-watch-data/-/raw/main/retraction_watch.csv?ref_type=heads&inline=false>
 

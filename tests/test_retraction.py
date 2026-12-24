@@ -63,7 +63,7 @@ class RetractionTest(unittest.TestCase):
         self.assertEqual((rep["unmatched_papers"], rep["notice_record_in_corpus"]), (1, 1))
         self.assertEqual(g.status("c1", D(2024, 3, 14)), "valid")
         self.assertEqual(g.status("c1", D(2024, 3, 16)), "retracted")
-        self.assertEqual(g.status("c2", D(2023, 8, 1)), "retracted")
+        self.assertEqual(g.status("c2", D(2023, 8, 1)), "retracted_admin")   # duplicate publication only
         self.assertEqual(g.status("c2", D(2023, 10, 1)), "valid")      # reinstated
         self.assertEqual(g.status("c3", D(2022, 6, 1)), "concern")
         self.assertEqual(g.status("c4", D(2025, 1, 1)), "valid")
@@ -87,3 +87,21 @@ class RetractionTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PubmedLinkTest(unittest.TestCase):
+    def test_second_source_fills_gaps_without_duplicates(self):
+        from vakg.retraction import merge_notices, notices_from_pubmed_links
+        rw, _ = load_notices(FIX)
+        papers = [{"pmid": "100001", "doi": "10.1000/p1", "title": "in RW", "links": [("RetractionIn", "555")]},
+                  {"pmid": "777", "doi": "10.9/x", "title": "only PubMed", "links": [("RetractionIn", "888"), ("Cites", "1")]},
+                  {"pmid": "778", "doi": "", "title": "no notice record", "links": [("RetractionIn", "999")]}]
+        recs = {"555": {"published": "2024-03-15", "doi": ""}, "888": {"published": "2025-05-05", "doi": "10.9/n"}}
+        extra = notices_from_pubmed_links(papers, recs)
+        self.assertEqual(len(extra), 3)
+        merged = merge_notices(rw, extra)
+        self.assertEqual(len(merged), len(rw) + 2)          # the paper already in RW is not duplicated
+        idx = NoticeIndex(merged)
+        n, how = idx.lookup(pmid="777")
+        self.assertEqual((n[0].date, n[0].status, n[0].reason_class), (D(2025, 5, 5), "retracted", "unclear"))
+        self.assertIsNone(idx.lookup(pmid="778")[0][0].date)  # undated: kept, but apply_notices skips it

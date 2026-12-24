@@ -23,3 +23,23 @@ def propagate(graph, as_of, threshold=0.5, max_hops=1):
         seen |= set(nxt)
         frontier = {c: s for c, (s, _) in nxt.items()}
     return flagged
+
+
+def cite_link_flags(graph, as_of):
+    """I5 baseline: flag every claim that cites a retracted or superseded claim, whatever the
+    citation context says. Citation links alone are a weak signal, so this is what gated
+    propagation must beat. Does not change the ledger."""
+    bad = {c for c in graph.claims if graph.status(c, as_of) in {"retracted", "superseded"}}
+    return {citing: 1.0 for citing, cited, _, _ in graph.citations
+            if cited in bad and graph.claims[citing].published <= as_of}
+
+
+def compare_flaggers(graph, as_of, gold_affected):
+    """Precision and recall of link-only flagging versus dependence-gated propagation (H2, I5)."""
+    import copy
+
+    from .evaluate import precision_recall
+    link = set(cite_link_flags(graph, as_of))
+    gated = set(propagate(copy.deepcopy(graph), as_of))
+    return {"citation_link": precision_recall(link, gold_affected),
+            "gated": precision_recall(gated, gold_affected)}

@@ -13,7 +13,7 @@ Scholar or OpenAlex, without trusting OpenAlex's retraction flag.
 rows, citation edges and share with context; notice records themselves are excluded
 from evidence.
 **I check:** unit tests on fixtures; a first real run whose parse failures I read by hand.
-**Status:** (a) done and tested on fixtures; (b) and (c) wait for network access and the subtopic query.
+**Status:** (a) and (b) done and run on a real 245-paper pilot. (c) replaced: citation edges and sentences come from the PMC full texts' own reference lists, which needs no key and gives the sentences. Not done: the full-corpus download, reference resolution for the 53% of references without IDs, and Crossref as a third retraction source. Results: `docs/p1_pilot_report.md`.
 
 ## P2 Baselines (weeks 1-2)
 **I will:** build B0 (chunk, embed, FAISS, cited answers) and B1 (B0 plus removal of papers

@@ -29,3 +29,31 @@ def precision_recall(predicted, gold):
 
 def run_benchmark(systems, questions):
     raise NotImplementedError("TODO P7: baselines, ablations, bootstrap intervals")
+
+
+# ---- I2: stale-document poisoning (idea from arXiv 2609.31342; verify before citing)
+def poisoning_rate(items):
+    """Share of questions answered correctly WITHOUT retrieval that become wrong once stale
+    evidence is retrieved. items: [{"correct_without": bool, "correct_with": bool}]."""
+    base = [i for i in items if i["correct_without"]]
+    return sum(not i["correct_with"] for i in base) / len(base) if base else 0.0
+
+
+def applicability_discrimination(valid_runs, stale_runs):
+    """How much reliance on the same evidence drops when it is marked superseded or retracted.
+    Each run is True if the answer followed the evidence. 1.0 = perfect, 0.0 = ignores status."""
+    rate = lambda runs: sum(runs) / len(runs) if runs else 0.0
+    return rate(valid_runs) - rate(stale_runs)
+
+
+# ---- I6: as-of flip test
+def flip_accuracy(pairs, same=lambda a, b: a.strip().lower() == b.strip().lower()):
+    """pairs: [{"before": answer, "after": answer, "support_changed": bool}].
+    The answer should change if and only if a supporting claim's status changed."""
+    changed = [p for p in pairs if p["support_changed"]]
+    stable = [p for p in pairs if not p["support_changed"]]
+    flip_recall = sum(not same(p["before"], p["after"]) for p in changed) / len(changed) if changed else 0.0
+    false_flip = sum(not same(p["before"], p["after"]) for p in stable) / len(stable) if stable else 0.0
+    total = len(pairs)
+    ok = sum((not same(p["before"], p["after"])) == p["support_changed"] for p in pairs)
+    return {"accuracy": ok / total if total else 0.0, "flip_recall": flip_recall, "false_flip_rate": false_flip}

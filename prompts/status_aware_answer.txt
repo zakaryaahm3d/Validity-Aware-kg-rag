@@ -1,11 +1,17 @@
 Question (answer as of {as_of}): {question}
-Evidence, each with id, text, source sentence, status and path: {evidence}
+Evidence. Each item has id, text, source_sentence, status, status_since, valid_from,
+valid_until (null if still valid) and why:
+{evidence}
 
 Rules:
 - Use only this evidence.
-- Support may come from claims with status valid or corrected (state the correction).
-- contested, concern or at_risk may be used only with a stated warning.
-- Never use retracted or superseded claims as support; list them under warnings.
+- Support may come from claims with status valid, or corrected (state the correction).
+- Claims with status contested, concern or at_risk may be used only with a stated warning.
+- retracted_admin means the paper was retracted for reasons that do not show the findings are
+  false (for example duplicate publication). Use only with a warning that says so.
+- Never use retracted or superseded claims as support; list them under warnings, with their
+  valid_until date.
+- Judge each claim by its validity interval and status, not by how recent it looks.
 - If usable evidence is insufficient, set abstain to true and say why.
 Return {"abstain": false, "answer": "", "support_ids": [], "warnings":
 [{"id": "", "why": ""}], "reasoning_path": []}

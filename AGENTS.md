@@ -40,3 +40,4 @@ say so in the report.
 - Tests: `python -m unittest discover -s tests -v`
 - Demo: `python -m vakg demo`
 - Data checks: `python -m vakg rwstats CSV`, `python -m vakg subtopics CSV`
+- P1 run: `python -m vakg ingest CSV OUT_DIR cancers [n_random n_retracted]`

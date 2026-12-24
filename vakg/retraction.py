@@ -155,8 +155,40 @@ def apply_notices(graph, papers, index):
             if n.date is None:
                 report["undated_notice_skipped"] += 1
                 continue
+            status = ("retracted_admin" if n.status == "retracted" and n.reason_class == "administrative"
+                      else n.status)
             for cid in claims_by_paper.get(pid, ()):
-                graph.record(cid, n.status, n.date,
+                graph.record(cid, status, n.date,
                              f"RW:{n.record_id} {n.nature} [{n.reason_class}]", recorded_at=n.date)
-                report[f"events:{n.status}"] += 1
+                report[f"events:{status}"] += 1
     return report
+
+
+def notices_from_pubmed_links(papers, notice_records):
+    """Second retraction source: PubMed's own RetractionIn links (I found Retraction Watch missing
+    about 19% of PubMed-flagged retractions in the first pilot, so neither source is complete).
+
+    papers: parsed PubMed records with "links"; notice_records: {notice_pmid: parsed record}.
+    The notice date is the notice record's PubMed date. Reasons are unknown, so the class is
+    "unclear" and the status stays the cautious `retracted`.
+    """
+    out = []
+    for p in papers:
+        for kind, notice_pmid in p.get("links", ()):
+            if kind not in ("RetractionIn", "PartialRetractionIn"):
+                continue
+            rec = notice_records.get(notice_pmid)
+            d = parse_date(rec["published"]) if rec and rec.get("published") else None
+            out.append(Notice(record_id=f"PM:{notice_pmid}", nature="Retraction", status="retracted",
+                              date=d, orig_doi=norm_doi(p.get("doi")), orig_pmid=norm_pmid(p.get("pmid")),
+                              notice_doi=norm_doi((rec or {}).get("doi")), notice_pmid=norm_pmid(notice_pmid),
+                              reasons=(), reason_class="unclear", title=p.get("title", "")))
+    return out
+
+
+def merge_notices(primary, extra):
+    """Add `extra` notices only for papers that `primary` has no retraction for."""
+    have_pmid = {n.orig_pmid for n in primary if n.status == "retracted" and n.orig_pmid}
+    have_doi = {n.orig_doi for n in primary if n.status == "retracted" and n.orig_doi}
+    kept = [n for n in extra if n.orig_pmid not in have_pmid and n.orig_doi not in have_doi]
+    return list(primary) + kept

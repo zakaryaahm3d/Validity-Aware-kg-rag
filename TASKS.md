@@ -2,13 +2,13 @@
 
 Status: `todo`, `doing`, `review`, `done`. Dates and gates: `docs/PROJECT_GUIDE.md`.
 
-## Blockers (owner)
-- [ ] **Network:** my environment cannot reach NCBI, OpenAlex, Semantic Scholar, Crossref, Europe PMC or GitLab (HTTP 403). Allow these hosts in claude.ai under Settings > Capabilities, or run the downloads on your computer.
-- [ ] **GitHub:** link your GitHub account to Claude so I can push branches myself. Until then you push the bundle I provide.
-- [ ] **Subtopic:** run `python -m vakg subtopics data\retraction_watch.csv` and send me the output.
+## Blockers and decisions (owner)
+- [x] Network hosts allowed (checked 2026-12-25: NCBI, Europe PMC, OpenAlex, Crossref reachable; GitLab and Semantic Scholar rate-limit).
+- [ ] **GitHub push:** the Claude GitHub App is not installed for the repo, so I cannot push. Install it at https://github.com/apps/claude/installations/select_target or reconnect GitHub in claude.ai settings. Until then, use the bundle.
+- [ ] **Subtopic (provisional):** non-coding RNA in lung, liver, gastric and colorectal cancer (about 19k papers in PMC, about 770 retracted). Confirm or change. See `docs/p1_pilot_report.md`.
 - [ ] **Reviewer:** recruit one biomedical reviewer.
-- [ ] **Model budget:** which model and what spend cap for claim extraction?
-- [ ] **Decide on `docs/ideas.md`:** approve or reject I1 to I6.
+- [ ] **Model and budget for claim extraction (P3):** which model, what spend cap? I have no model API key in this environment.
+- [ ] **Retraction ground truth:** the plan treats Retraction Watch as ground truth, but it missed 19% of PubMed-flagged retractions. Approve using Retraction Watch plus PubMed links (done) plus Crossref (not yet).
 
 ## Owner tasks
 - [ ] Confirm `docs/definitions.md`
@@ -20,7 +20,7 @@ Status: `todo`, `doing`, `review`, `done`. Dates and gates: `docs/PROJECT_GUIDE.
 ## Agent tasks (details in `docs/TASK_SPECS.md`)
 | Task | Module | Weeks | Status |
 | --- | --- | --- | --- |
-| P1 Corpus and labels | `vakg/retraction.py`, `vakg/ingest.py` | 1-2 | doing: Retraction Watch loader, matcher and ledger events done and tested on fixtures; PubMed and citation download blocked |
+| P1 Corpus and labels | `vakg/retraction.py`, `vakg/sources.py`, `vakg/ingest.py` | 1-2 | review: pipeline works on real data (245-paper pilot, `docs/p1_pilot_report.md`); full 19k download not run yet |
 | P2 Baselines | `vakg/baselines.py` (new) | 1-2 | todo |
 | P3 Claim extraction pilot | `vakg/extract.py` | 3-4 | todo |
 | P4 Graph and ledger | `vakg/model.py`, `vakg/extract.py` | 3-4 | todo |
@@ -30,9 +30,9 @@ Status: `todo`, `doing`, `review`, `done`. Dates and gates: `docs/PROJECT_GUIDE.
 | P8 Demos | `vakg/extras.py` | 9-10 | todo |
 | P9 Reproducibility | whole repo | 11-12 | todo |
 
-## Unverified assumptions (to check on the first real run)
-- Retraction Watch date format (`RetractionDate`); unparsed dates are counted by `rwstats`.
-- Reason vocabulary: classes in `vakg/retraction.py` use keyword rules; compare with Retraction Watch's list (appendix B) and fix.
+## Assumptions and what is checked
+- Checked on the real file: date format parses (0 failures in 74,926 rows); 112 reason terms reviewed, keyword rules look sensible.
+- Not checked: reason rules against Retraction Watch's official list (appendix B).
 - `recorded_at` is set to the notice date, which assumes notices were known when published.
 - Subtopic screens match notice titles only, so they undercount.
 
@@ -47,3 +47,4 @@ Status: `todo`, `doing`, `review`, `done`. Dates and gates: `docs/PROJECT_GUIDE.
 ## Log
 - 2026-12-04: repository skeleton created. Toy-data tests only.
 - 2026-12-25: P1 part (a) done on branch `p1-retraction-loader`: notice loader, ID normalisation, matching, ledger events, reason classes, `rwstats` and `subtopics` commands, 14 tests. A test caught a regex bug (`circ_` names) and it is fixed. Added `docs/ideas.md`; AGENTS.md and task specs rewritten from the agent's side.
+- 2026-12-25 (later): network opened. Real pilot on 245 gastric papers: parsers and matcher work. Found Retraction Watch misses 19% of PubMed-flagged retractions, so added PubMed links as a second source. Implemented I1 to I6 (`vakg/benchmark.py`, `status_intervals`, `retracted_admin`, `cite_link_flags`, poisoning and flip metrics), 25 tests. Fixed: Europe PMC server errors no longer crash a run; failures are cached. Severity order changed so `retracted_admin` outranks `contested`.
