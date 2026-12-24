@@ -4,11 +4,16 @@ python -m vakg subtopics CSV           non-coding RNA retractions split by cance
 python -m vakg rwstats CSV             what the Retraction Watch file contains
 python -m vakg ingest CSV OUT_DIR cancers [n_random n_retracted]
                                        P1 pipeline, e.g. gastric,lung (cached, resumable)
+python -m vakg bulk CSV OUT_DIR cancers [limit]
+                                       full resumable download (batched, retracted first)
+python -m vakg extract OUT_DIR MODEL [n]   P3 pilot with a local Ollama model
+python -m vakg sheet OUT_DIR LABEL_DIR     labelling sheet for the reviewer
 python -m vakg timetravel OUT_DIR CSV YYYY-MM-DD
                                        I1: real time-travel candidates for a snapshot date
 """
 import sys
 from datetime import date
+from pathlib import Path
 
 from .ingest import count_cross, count_subtopics
 from .propagate import propagate
@@ -48,6 +53,16 @@ elif args[:1] == ["ingest"] and len(args) >= 4:
     from .ingest import ingest_corpus
     nr, nt = (int(args[4]), int(args[5])) if len(args) >= 6 else (150, 100)
     print(json.dumps(ingest_corpus(args[3].split(","), args[2], args[1], nr, nt), indent=1))
+elif args[:1] == ["bulk"] and len(args) >= 4:
+    from .bulk import run
+    run(args[3].split(","), args[2], args[1], int(args[4]) if len(args) > 4 else None)
+elif args[:1] == ["extract"] and len(args) >= 3:
+    from .extract import ollama_call, run_pilot
+    print(run_pilot(Path(args[1]) / "fulltext.jsonl", Path(args[1]) / "p3", ollama_call(args[2]),
+                    n=int(args[3]) if len(args) > 3 else 500))
+elif args[:1] == ["sheet"] and len(args) == 3:
+    from .labelling import propagation_sheet
+    print(propagation_sheet(Path(args[1]) / "citations.jsonl", args[2]))
 elif args[:1] == ["timetravel"] and len(args) == 4:
     import json
     from collections import Counter

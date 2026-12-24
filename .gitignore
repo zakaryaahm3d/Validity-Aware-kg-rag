@@ -6,3 +6,6 @@ results/*
 __pycache__/
 *.pyc
 .venv/
+
+# Answer keys for reviewer sheets must stay private
+labelling/*_DO_NOT_SHARE.csv

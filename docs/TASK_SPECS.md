@@ -28,6 +28,7 @@ claims whose source sentence appears exactly in the paper, and export 100 random
 claims to CSV for the owner to mark correct or not.
 **Done when:** extraction failure rate, tokens, time and projected full-corpus cost are reported.
 **I check:** exact-match validator tested; sample drawn with a fixed seed. I stop after this.
+**How it runs (owner's choice):** an open 7-8B instruction model on the owner's GPU through Ollama. The owner runs `python -m vakg extract OUT_DIR MODEL 500` after the bulk download is on their computer, then sends me `p3/stats.json` and the hand-checked `p3/check_sample.csv`. I have no GPU or model key here, so the script is tested with a fake model only.
 
 ## P4 Graph and status ledger (weeks 3-4)
 **I will:** extend `vakg/model.py`, add a FAISS index over claims, propose claim pairs by embedding

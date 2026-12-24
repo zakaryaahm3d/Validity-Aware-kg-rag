@@ -44,6 +44,14 @@ class SourcesTest(unittest.TestCase):
         self.assertEqual(by_rid["B3"]["cited_pmid"], "")
         self.assertEqual(by_rid["B1"]["section"], "Introduction")
 
+    def test_splits_before_gene_names(self):
+        xml = ("<article><body><sec><title>Intro</title><p>miR-195 is down in breast cancer "
+               "<xref ref-type='bibr' rid='B1'>1</xref>. miR-497 is also down <xref ref-type='bibr' rid='B2'>2</xref>."
+               "</p></sec></body><back><ref-list/></back></article>")
+        got = {c["rid"]: c["sentence"] for c in extract_citation_contexts(xml)}
+        self.assertEqual(got["B1"], "miR-195 is down in breast cancer 1.")
+        self.assertEqual(got["B2"], "miR-497 is also down 2.")
+
     def test_sections(self):
         s = extract_sections(JATS)
         self.assertEqual(s["abstract"], "Abstract text.")
@@ -74,3 +82,23 @@ class FetcherTest(unittest.TestCase):
             finally:
                 urllib.request.urlopen = orig
             self.assertEqual(len(calls), 1)
+
+
+class BatchTest(unittest.TestCase):
+    def test_pmc_batch_keeps_only_articles_with_body(self):
+        from vakg.sources import pmc_fulltext_batch
+        long_p = "Gastric cancer is common " + "x" * 600
+        xml = ("<pmc-articleset>"
+               f"<article><front><article-id pub-id-type='pmcid'>PMC11</article-id></front><body><sec><title>Results</title><p>{long_p} <xref ref-type='bibr' rid='B1'>1</xref>.</p></sec><sec><title>Methods</title><p>drop me</p></sec></body>"
+               "<back><ref-list><ref id='B1'><element-citation><pub-id pub-id-type='pmid'>5</pub-id></element-citation></ref></ref-list></back></article>"
+               "<article><front><article-id pub-id-type='pmc'>22</article-id></front></article>"
+               "</pmc-articleset>")
+
+        class F:
+            def get(self, url, params=None, store=True):
+                assert store is False and "11,22" in params["id"]
+                return xml
+        got = pmc_fulltext_batch(F(), ["PMC11", "PMC22"])
+        self.assertEqual(list(got), ["PMC11"])
+        self.assertEqual(sorted(got["PMC11"]["sections"]), ["Results"])   # methods dropped
+        self.assertEqual(got["PMC11"]["contexts"][0]["cited_pmid"], "5")
