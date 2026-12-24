@@ -20,10 +20,10 @@ These are my review findings. Items 1 to 5 affect whether the results will hold 
 
 ## 2. Do this first (Dec 4 to 6)
 
-1. Get the retraction data: `git clone https://gitlab.com/crossref/retraction-watch-data data/retraction-watch-data` ([Crossref docs](https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/)). It updates each working day, so record the commit hash you use.
+1. Get the retraction data: download `retraction_watch.csv` into `data/` ([Crossref docs](https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/)). A full `git clone` can drop on a weak connection. The file changes every working day, so record the download date.
 2. Pick 3 candidate subtopics and count retractions in each:
-   `python -m vakg count data/retraction-watch-data/retraction_watch.csv "keyword1" "keyword2"`
-   This matches titles and subjects only, so treat it as a rough screen.
+   `python -m vakg subtopics data/retraction_watch.csv` for non-coding RNA by cancer type, or `python -m vakg count data/retraction_watch.csv "keyword1" "keyword2"` for other topics.
+   Both match titles (and subjects for `count`) only, so treat them as rough screens.
 3. Choose the subtopic with enough retractions (my suggested floor: 100 with a PubMed ID or DOI), 20–50k open-access papers, and a reviewer who knows it.
 4. Email one biomedical reviewer. Agree on hours for about 300 claim pairs plus the answer review.
 5. Run `python -m vakg demo` to see the pipeline on toy data.
@@ -74,3 +74,9 @@ Use paired bootstrap intervals over questions, grouped by retracted paper.
 ## 7. What was checked
 
 I checked the Retraction Watch access route and columns against Crossref's documentation, and ran a short search for similar work. I did not verify the other links, figures or paper claims in your plan, including the 69k count. Verify each before citing it.
+
+## 8. Updates after the first review
+
+- Proposals I1 to I6 (time-travel benchmark, poisoning metrics, reason-aware status and others) are in `docs/ideas.md`, awaiting approval.
+- I read extracts only of [Stale-Document Poisoning](https://arxiv.org/pdf/2609.31342) and [Arjomandi](https://arxiv.org/pdf/2611.10474); verify before citing.
+- Retraction reasons matter: some retractions are administrative (such as duplicate publication) and do not show the findings are false.

@@ -1,0 +1,8 @@
+Record ID,Title,Subject,Institution,Journal,Publisher,Country,Author,URLS,ArticleType,RetractionDate,RetractionDOI,RetractionPubMedID,OriginalPaperDate,OriginalPaperDOI,OriginalPaperPubMedID,RetractionNature,Reason,Paywalled,Notes
+1,miR-21 promotes gastric cancer,x,x,x,x,x,x,,x,3/15/2024 0:00,10.1000/N1,900001,1/1/2020 0:00,10.1000/P1,100001,Retraction,+Falsification/Fabrication of Data;+Paper Mill,No,
+2,lncRNA X in glioma,x,x,x,x,x,x,,x,7/1/2023 0:00,Unavailable,0,1/1/2021 0:00,https://doi.org/10.1000/p2,0,Retraction,+Duplication of Article;+Authorship Issues,No,
+3,lncRNA X in glioma,x,x,x,x,x,x,,x,9/1/2023 0:00,Unavailable,0,1/1/2021 0:00,10.1000/p2,0,Reinstatement,,No,
+4,circRNA in lung cancer,x,x,x,x,x,x,,x,not a date,unavailable,0,1/1/2021 0:00,unavailable,0,Retraction,+Something New,No,
+5,Long non-coding RNA in colorectal cancer,x,x,x,x,x,x,,x,1/10/2022 0:00,,0,1/1/2019 0:00,,100003,Expression of concern,+Concerns/Issues About Data,No,
+6,Unrelated cardiology paper,x,x,x,x,x,x,,x,2/2/2022 0:00,,0,1/1/2019 0:00,10.1000/p6,100006,Retraction,+Error in Data,No,
+7,Odd row,x,x,x,x,x,x,,x,2/2/2022 0:00,,0,1/1/2019 0:00,10.1000/p7,100007,Something Else,,No,

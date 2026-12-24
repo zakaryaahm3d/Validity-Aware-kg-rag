@@ -19,9 +19,13 @@
 | extends | Builds on A in a new setting or scope |
 | supersedes | Later, same question, clearly stronger evidence, replaces A. Newer alone is not enough |
 
+## Retraction reason classes (keyword rules, unverified)
+`unreliable` (finding-level reasons such as fabrication or data errors), `administrative` (such as duplicate publication or authorship issues), `unclear`. Stored in the ledger cause text. The status stays `retracted` until the owner decides on I4 in `docs/ideas.md`.
+
 ## Known simplifications
 - Paper-level notices apply to every claim in the paper. A correction may affect
   only some claims.
+- Ledger `recorded_at` for notices equals the notice date (assumes notices were known when published).
 - Propagated `at_risk` flags are not withdrawn automatically on reinstatement.
 
 ## Annotation notes

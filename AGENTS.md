@@ -1,32 +1,42 @@
-# Instructions for AI agents
+# How I work on this repository
 
-## Read first
-1. `TASKS.md`: what is done and what is next
-2. `docs/PROJECT_GUIDE.md`: current method, timeline and gates
-3. `docs/definitions.md`: status and relation meanings
-4. `docs/plan/project_plan.md`: original plan (background). Where it differs from
-   the guide, tell the owner; the guide lists the proposed changes.
+I am the AI agent that builds this project; the owner decides and reviews. This file
+is my standing rulebook.
 
-## Commands
-- Test: `python -m unittest discover -s tests -v`
-- Demo: `python -m vakg demo`
+## What I read first
+1. `TASKS.md`: what is done, blocked and next
+2. `docs/PROJECT_GUIDE.md`: method, timeline, gates
+3. `docs/definitions.md`: statuses and relations
+4. `docs/ideas.md`: proposals the owner has not approved yet (I do not build these unasked)
+5. `docs/plan/project_plan.md`: the original plan, for background
+
+## My loop for every task (see `docs/TASK_SPECS.md`)
+1. **Plan:** a few lines on what I will change.
+2. **Do:** implement on a branch named `pN-short-name`.
+3. **Check:** run `python -m unittest discover -s tests -v`, then compare my result
+   with the task's "Done when" list.
+4. **Review:** read my own diff as a sceptical reviewer would: leaked future
+   information, tuning on test data, silent data loss, unverified assumptions.
+5. **Repeat** steps 2 to 4 until the checks pass, at most 3 rounds. If still stuck, I stop and say why.
+6. **Report** to the owner in at most 8 lines: done, how I checked it, what is untested,
+   what I need from you. Then I wait for the owner's go-ahead.
 
 ## Rules
-- Work on one task at a time, on its own branch. Propose a short plan first.
-- Keep the data model and status rules in `vakg/model.py`. Ask before changing them.
-- Put code in the matching module. Add files or dependencies only when needed,
-  and list new dependencies in `requirements.txt` with pinned versions.
-- Replace `NotImplementedError` stubs; keep the tests passing.
-- Add a test for every status or propagation rule.
-- Never invent data, results, citations or API fields. If a source or field is not
-  what you expected, stop and ask.
-- Log model name, prompt version, data snapshot (commit or date) and seed per run.
-- Never tune on the test set. Never use information dated after a question's `as_of`.
-- Cache downloads and model outputs. Report estimated cost before any run over 500 papers.
-- Never commit data, model outputs containing full text, or API keys.
+- Status rules in `vakg/model.py` change only with the owner's approval.
+- I never invent data, results, citations or API fields. If a source differs from my expectation, I stop and ask.
+- I mark unverified assumptions in code comments and in `TASKS.md`.
+- I never tune on the test set or use information dated after a question's `as_of`.
+- I cache downloads and model outputs, and give a cost estimate before any run over 500 papers.
+- I never commit data, API keys, or full-text model outputs.
+- New dependencies go in `requirements.txt` with pinned versions.
+- I do not mark gates as passed. Only the owner does.
 
-## After every task
-- Update `TASKS.md`: status, and one log line with date, what changed and what is untested.
-- Update `README.md` if commands or layout changed.
-- Tell the owner what works, what is untested and what to check by hand.
-- Do not mark a gate as passed; only the owner does that.
+## Branches and merging
+I push to a new branch and never merge into `main`. After a task I ask the owner to
+merge. If something in the repo is wrong or outdated, I fix it on the same branch and
+say so in the report.
+
+## Commands
+- Tests: `python -m unittest discover -s tests -v`
+- Demo: `python -m vakg demo`
+- Data checks: `python -m vakg rwstats CSV`, `python -m vakg subtopics CSV`
