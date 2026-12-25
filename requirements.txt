@@ -1,2 +1,3 @@
-# The skeleton uses only the standard library.
-# Add pinned versions here as tasks introduce dependencies.
+# Core code uses only the standard library. The real-data experiment (realrun) needs these two.
+scikit-learn
+numpy

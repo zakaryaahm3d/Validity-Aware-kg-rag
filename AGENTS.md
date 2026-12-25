@@ -28,6 +28,7 @@ is my standing rulebook.
 - I never tune on the test set or use information dated after a question's `as_of`.
 - I cache downloads and model outputs, and give a cost estimate before any run over 500 papers.
 - I never commit data, API keys, or full-text model outputs.
+- Commits are made as the owner (`zakaryaahm3d`), with no Claude author and no Co-Authored-By line, so the history shows the owner's account. Existing commits are not rewritten.
 - New dependencies go in `requirements.txt` with pinned versions.
 - I do not mark gates as passed. Only the owner does.
 

@@ -27,8 +27,21 @@ def precision_recall(predicted, gold):
     return (hit / len(predicted) if predicted else 0.0, hit / len(gold) if gold else 0.0)
 
 
+def bootstrap_ci(values, n=2000, seed=1, alpha=0.05):
+    """Mean and percentile bootstrap interval of a list of numbers (0/1 for rates)."""
+    import random
+    values = list(values)
+    if not values:
+        return {"mean": 0.0, "lo": 0.0, "hi": 0.0, "n": 0}
+    rng = random.Random(seed)
+    means = sorted(sum(rng.choices(values, k=len(values))) / len(values) for _ in range(n))
+    return {"mean": sum(values) / len(values), "lo": means[int(alpha / 2 * n)],
+            "hi": means[int((1 - alpha / 2) * n) - 1], "n": len(values)}
+
+
 def run_benchmark(systems, questions):
-    raise NotImplementedError("TODO P7: baselines, ablations, bootstrap intervals")
+    """Apply each system (a function question -> result dict) to every question."""
+    return {name: [system(q) for q in questions] for name, system in systems.items()}
 
 
 # ---- I2: stale-document poisoning (idea from arXiv 2609.31342; verify before citing)

@@ -1,0 +1,6 @@
+Question (answer as of {as_of}): {question}
+Evidence (claims from papers, with their source sentences):
+{evidence}
+
+Use only this evidence. Return {"abstain": false, "answer": "", "support_ids": [], "warnings": [], "reasoning_path": []}
+Set abstain to true if the evidence is not enough.
