@@ -102,3 +102,18 @@ class BatchTest(unittest.TestCase):
         self.assertEqual(list(got), ["PMC11"])
         self.assertEqual(sorted(got["PMC11"]["sections"]), ["Results"])   # methods dropped
         self.assertEqual(got["PMC11"]["contexts"][0]["cited_pmid"], "5")
+
+
+class BadIdTest(unittest.TestCase):
+    def test_one_bad_id_does_not_stop_the_batch(self):
+        import urllib.error
+        from vakg.sources import pmc_fulltext_batch
+        art = ("<pmc-articleset><article><front><article-id pub-id-type='pmcid'>PMC11</article-id></front>"
+               "<body><sec><title>Results</title><p>" + "word " * 200 + "</p></sec></body></article></pmc-articleset>")
+
+        class F:
+            def get(self, url, params=None, store=True):
+                if "," in params["id"] or params["id"] == "99":
+                    raise urllib.error.HTTPError(url, 400, "Bad Request", {}, None)
+                return art if params["id"] == "11" else ""
+        self.assertEqual(list(pmc_fulltext_batch(F(), ["PMC11", "PMC99"])), ["PMC11"])

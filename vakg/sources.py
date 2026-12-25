@@ -199,12 +199,22 @@ def pmc_fulltext_batch(fetcher, pmcids, batch=20, min_body=500):
     NCBI returns 20 articles per call in under a second; some papers have no body there.
     """
     out = {}
+
+    def fetch(group):
+        ids = ",".join(x.replace("PMC", "") for x in group)
+        try:
+            text = fetcher.get(NCBI + "efetch.fcgi", {"db": "pmc", "retmode": "xml", "id": ids}, store=False)
+            return ET.fromstring(text).findall("article") if text else []
+        except (RuntimeError, OSError, ET.ParseError, ValueError):   # HTTPError is an OSError
+            if len(group) == 1:
+                return []                       # one bad id must not stop the run
+            arts = []
+            for one in group:                   # a bad id in a batch: retry one by one
+                arts += fetch([one])
+            return arts
+
     for i in range(0, len(pmcids), batch):
-        ids = ",".join(x.replace("PMC", "") for x in pmcids[i:i + batch])
-        text = fetcher.get(NCBI + "efetch.fcgi", {"db": "pmc", "retmode": "xml", "id": ids}, store=False)
-        if not text:
-            continue
-        for art in ET.fromstring(text).findall("article"):
+        for art in fetch(pmcids[i:i + batch]):
             body = art.find("body")
             pid = _pmcid(art)
             if pid and body is not None and len("".join(body.itertext())) >= min_body:

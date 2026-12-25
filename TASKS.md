@@ -21,7 +21,7 @@ Status: `todo`, `doing`, `review`, `done`. Dates and gates: `docs/PROJECT_GUIDE.
 ## Agent tasks (details in `docs/TASK_SPECS.md`)
 | Task | Module | Weeks | Status |
 | --- | --- | --- | --- |
-| P1 Corpus and labels | `vakg/retraction.py`, `vakg/sources.py`, `vakg/ingest.py`, `vakg/bulk.py` | 1-2 | review: full download running (`python -m vakg bulk`), numbers in `docs/p1_full_report.md` when done |
+| P1 Corpus and labels | `vakg/retraction.py`, `vakg/sources.py`, `vakg/ingest.py`, `vakg/bulk.py` | 1-2 | review: full download done, 18,013 papers, 866k citation sentences, 738 retracted (`docs/p1_full_report.md`) |
 | P2 Baselines | `vakg/baselines.py` (new) | 1-2 | todo |
 | P3 Claim extraction pilot | `vakg/extract.py` | 3-4 | script written and tested with a fake model; waits for the owner to run it on a local GPU |
 | P4 Graph and ledger | `vakg/model.py`, `vakg/extract.py` | 3-4 | todo |
@@ -50,3 +50,4 @@ Status: `todo`, `doing`, `review`, `done`. Dates and gates: `docs/PROJECT_GUIDE.
 - 2026-12-25: P1 part (a) done on branch `p1-retraction-loader`: notice loader, ID normalisation, matching, ledger events, reason classes, `rwstats` and `subtopics` commands, 14 tests. A test caught a regex bug (`circ_` names) and it is fixed. Added `docs/ideas.md`; AGENTS.md and task specs rewritten from the agent's side.
 - 2026-12-25 (later): network opened. Real pilot on 245 gastric papers: parsers and matcher work. Found Retraction Watch misses 19% of PubMed-flagged retractions, so added PubMed links as a second source. Implemented I1 to I6 (`vakg/benchmark.py`, `status_intervals`, `retracted_admin`, `cite_link_flags`, poisoning and flip metrics), 25 tests. Fixed: Europe PMC server errors no longer crash a run; failures are cached. Severity order changed so `retracted_admin` outranks `contested`.
 - 2026-12-25 (evening): owner decisions recorded above. Merged `p1-retraction-loader` into `main`. New branch `p1b-bulk-download`: batched NCBI full-text download (20 papers per call, about 1 second), `vakg/bulk.py` (resumable, retracted first), `vakg/extract.py` (local-model claim extraction with exact-sentence check), `vakg/labelling.py` and `docs/annotation_guide.md`. Citation IDs now cover 99.6% of sentences in a 40-paper smoke test (NCBI reference lists), versus 47% from Europe PMC. Fixed: sentence splitter before lowercase gene names; restart-safe resume.
+- 2026-12-25 (05:20): full download finished (numbers in `docs/p1_full_report.md`). Fixed a crash on a bad PMC id (one bad id no longer stops a batch) and sped up claim lookups. Reviewer Sheet 1 regenerated from the full data. Model for P3: see PROJECT notes, owner runs it. Branch `p1b-bulk-download` NOT merged; waiting for owner.
