@@ -17,6 +17,10 @@ Claim extraction, search, answering and the benchmark runner still need a model 
     python -m vakg bulk data/retraction_watch.csv data/full lung,liver,gastric,colorectal   # full corpus, resumable
     python -m vakg extract data/full llama3.1:8b 500      # P3 on your GPU; needs Ollama and a pulled model
     python -m vakg sheet data/full labelling              # reviewer sheet
+    python -m vakg realrun data/full results              # P4-P7 without a model (about 2 min, needs scikit-learn)
+    python -m vakg propproxy data/full                    # P5 citation-link vs proxy gate
+    python -m vakg scoresheet labelling/propagation_sheet.csv   # after the reviewer fills the labels
+    python -m vakg llm data/full qwen2.5:7b-instruct 50   # P4 relations, P6 answers, P8 blinded sheet (Ollama)
 
 Get the CSV: <https://gitlab.com/crossref/retraction-watch-data/-/raw/main/retraction_watch.csv?ref_type=heads&inline=false>
 

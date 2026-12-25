@@ -8,6 +8,10 @@ python -m vakg bulk CSV OUT_DIR cancers [limit]
                                        full resumable download (batched, retracted first)
 python -m vakg extract OUT_DIR MODEL [n]   P3 pilot with a local Ollama model
 python -m vakg sheet OUT_DIR LABEL_DIR     labelling sheet for the reviewer
+python -m vakg realrun OUT_DIR RESULTS_DIR   P4-P7 retrieval-level experiment, no model (about 2 minutes)
+python -m vakg propproxy OUT_DIR             P5: citation-link flags versus the text-proxy gate
+python -m vakg scoresheet SHEET_CSV          proxy gate versus the reviewer's labels
+python -m vakg llm OUT_DIR MODEL [n]         P4 relations, P6 answers, P8 sheet (needs Ollama)
 python -m vakg timetravel OUT_DIR CSV YYYY-MM-DD
                                        I1: real time-travel candidates for a snapshot date
 """
@@ -76,6 +80,43 @@ elif args[:1] == ["timetravel"] and len(args) == 4:
     found = time_travel_candidates(papers, index, date.fromisoformat(args[3]))
     print(len(found), "candidates (Retraction Watch only); by reason class:",
           dict(Counter(c["reason_class"] for c in found)))
+elif args[:1] == ["realrun"] and len(args) == 3:
+    from .realrun import run as _run
+    import json
+    rep = _run(args[1], out_dir=args[2])
+    print(json.dumps({k: v for k, v in rep.items() if k != "snapshots"}), list(rep["snapshots"]))
+elif args[:1] == ["propproxy"] and len(args) == 2:
+    from .propreal import summary
+    print(summary(Path(args[1]) / "citations.jsonl"))
+elif args[:1] == ["scoresheet"] and len(args) == 2:
+    from .propreal import score_sheet
+    print(score_sheet(args[1]))
+elif args[:1] == ["llm"] and len(args) in (3, 4):
+    from . import realrun as R
+    from .extract import ollama_call
+    from .llmrun import answer_questions, blind_sheet, label_dependence, relate_pairs, score_answers
+    import json
+    n, call = (int(args[3]) if len(args) > 3 else 50), ollama_call(args[2])
+    out = Path(args[1])
+    papers, ft = R.load(out)
+    g, by_paper = R.build_graph(papers, ft)
+    idx = R.Index(g)
+    T = date(2023, 1, 1)
+    cand = [c for c in R.candidates(papers, by_paper, T) if R.split_by_paper(c["pmid"]) == "test"][:n]
+    ctrl = R.controls(papers, by_paper, T, n)
+    from .benchmark import as_of_pair
+    qs = []
+    for i, c in enumerate(cand):
+        b, a = as_of_pair(c["notice"], T)
+        qs.append({"id": f"r{c['pmid']}", "kind": "retracted_later", "title": c["title"], "before": b, "after": a})
+    for i, c in enumerate(ctrl):
+        b, a = as_of_pair(cand[i % len(cand)]["notice"], T) if cand else (T, T)
+        qs.append({"id": f"o{c['pmid']}", "kind": "ordinary", "title": c["title"], "before": b, "after": a})
+    (out / "p6").mkdir(exist_ok=True)
+    relate_pairs(g, idx, call, out / "p6" / "relations.jsonl", n=n)
+    answer_questions(g, idx, qs, call, out / "p6" / "answers.jsonl")
+    print(json.dumps(score_answers(g, out / "p6" / "answers.jsonl"), indent=1))
+    print(blind_sheet(out / "p6" / "answers.jsonl", out / "p6"))
 elif args in ([], ["demo"]):
     demo()
 else:
