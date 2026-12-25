@@ -14,6 +14,9 @@ Claim extraction, search, answering and the benchmark runner still need a model 
     python -m vakg subtopics data/retraction_watch.csv
     python -m vakg ingest data/retraction_watch.csv data/pilot gastric 150 100   # needs internet; resumable
     python -m vakg timetravel data/pilot data/retraction_watch.csv 2024-01-01
+    python -m vakg bulk data/retraction_watch.csv data/full lung,liver,gastric,colorectal   # full corpus, resumable
+    python -m vakg extract data/full llama3.1:8b 500      # P3 on your GPU; needs Ollama and a pulled model
+    python -m vakg sheet data/full labelling              # reviewer sheet
 
 Get the CSV: <https://gitlab.com/crossref/retraction-watch-data/-/raw/main/retraction_watch.csv?ref_type=heads&inline=false>
 

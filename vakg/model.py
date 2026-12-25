@@ -36,6 +36,8 @@ class Graph:
     edges: list = field(default_factory=list)      # (src, relation, dst): src relates to dst
     citations: list = field(default_factory=list)  # (citing_claim, cited_claim, label, weight)
     ledger: list = field(default_factory=list)
+    _in: dict = field(default_factory=dict, repr=False)       # dst claim -> edges into it
+    _events: dict = field(default_factory=dict, repr=False)   # claim -> its ledger events
 
     def add_claim(self, c):
         self.claims[c.id] = c
@@ -43,15 +45,18 @@ class Graph:
     def add_edge(self, src, rel, dst):
         assert rel in RELATIONS and src in self.claims and dst in self.claims
         self.edges.append((src, rel, dst))
+        self._in.setdefault(dst, []).append((src, rel, dst))
 
     def record(self, claim_id, status, valid_from, cause, recorded_at=None):
         assert status in SEVERITY or status == "reinstated"
-        self.ledger.append(Event(claim_id, status, valid_from, recorded_at or valid_from, cause))
+        ev = Event(claim_id, status, valid_from, recorded_at or valid_from, cause)
+        self.ledger.append(ev)
+        self._events.setdefault(claim_id, []).append(ev)
 
     def _ledger_states(self, claim_id, as_of, known_at):
         active = []
-        rows = [e for e in self.ledger if e.claim_id == claim_id
-                and e.valid_from <= as_of and e.recorded_at <= known_at]
+        rows = [e for e in self._events.get(claim_id, ())
+                if e.valid_from <= as_of and e.recorded_at <= known_at]
         for e in sorted(rows, key=lambda e: (e.valid_from, e.recorded_at)):
             if e.status == "reinstated":
                 active = [s for s in active if s not in ("retracted", "retracted_admin")]
@@ -63,8 +68,8 @@ class Graph:
         """Status on date as_of, using only what was recorded by known_at."""
         known_at = known_at or as_of
         active = self._ledger_states(claim_id, as_of, known_at)
-        for src, rel, dst in self.edges:
-            if dst != claim_id or self.claims[src].published > as_of:
+        for src, rel, dst in self._in.get(claim_id, ()):
+            if self.claims[src].published > as_of:
                 continue
             # A retracted claim can no longer refute or supersede anything.
             if "retracted" in self._ledger_states(src, as_of, known_at):

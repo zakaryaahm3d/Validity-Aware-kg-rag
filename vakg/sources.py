@@ -18,14 +18,14 @@ NOT_FOUND = "__404__"
 class Fetcher:
     """GET with an on-disk cache, a minimum gap between calls and retries on 429/5xx."""
 
-    def __init__(self, cache_dir, min_interval=0.4, email=None):
+    def __init__(self, cache_dir, min_interval=0.5, email=None):
         self.dir = Path(cache_dir)
         self.dir.mkdir(parents=True, exist_ok=True)
         self.gap, self.last = min_interval, 0.0
         self.email = email or os.environ.get("VAKG_EMAIL", "")
         self.live_calls = 0
 
-    def get(self, url, params=None):
+    def get(self, url, params=None, store=True):
         if params:
             url += ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
         path = self.dir / hashlib.sha1(url.encode()).hexdigest()
@@ -35,7 +35,7 @@ class Fetcher:
         if path.exists():
             text = path.read_text(encoding="utf-8")
             return None if text == NOT_FOUND else text
-        for attempt in range(3):
+        for attempt in range(5):
             time.sleep(max(0.0, self.gap - (time.time() - self.last)))
             self.last = time.time()
             self.live_calls += 1
@@ -43,7 +43,8 @@ class Fetcher:
                 "User-Agent": f"vakg-research/0.1 (mailto:{self.email or 'unset'})"})
             try:
                 text = urllib.request.urlopen(req, timeout=25).read().decode("utf-8", "replace")
-                path.write_text(text, encoding="utf-8")
+                if store:
+                    path.write_text(text, encoding="utf-8")
                 return text
             except urllib.error.HTTPError as e:
                 if e.code == 404:
@@ -126,7 +127,8 @@ def _para_text(el, marks):
     return "".join(parts)
 
 
-_SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z\x01])")
+# Split after . ! ? before a capital, a citation marker, or a lowercase gene-style name (miR-195, lncRNA...)
+_SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z\x01]|mi[Rr]-?\d|lnc|circ|hsa-)")
 
 
 def extract_citation_contexts(xml_text):
@@ -166,4 +168,55 @@ def extract_sections(xml_text):
         paras = " ".join(_text(p) for p in sec.findall("p"))
         if paras:
             out[_text(sec.find("title")) or "untitled"] = paras
+    return out
+
+
+# ------------------------------------------------------------------ batched PMC full text (fast)
+def _pmcid(article):
+    for t in ("pmcid", "pmc"):
+        e = article.find(f".//article-id[@pub-id-type='{t}']")
+        if e is not None and e.text:
+            digits = re.sub(r"\D", "", e.text)
+            if digits:
+                return "PMC" + digits
+    return None
+
+
+KEEP_SECTION = re.compile(r"result|discussion|conclusion|finding", re.I)
+
+
+def compact_article(article):
+    """Keep what later tasks need: abstract, results/discussion/conclusion text, citation sentences."""
+    xml = ET.tostring(article, encoding="unicode")
+    secs = {t: x for t, x in extract_sections(xml).items()
+            if x and (t == "abstract" or KEEP_SECTION.search(t))}
+    return {"sections": secs, "contexts": extract_citation_contexts(xml)}
+
+
+def pmc_fulltext_batch(fetcher, pmcids, batch=20, min_body=500):
+    """{pmcid: compact record} for papers whose NCBI record has a body. Raw XML is not stored.
+
+    NCBI returns 20 articles per call in under a second; some papers have no body there.
+    """
+    out = {}
+
+    def fetch(group):
+        ids = ",".join(x.replace("PMC", "") for x in group)
+        try:
+            text = fetcher.get(NCBI + "efetch.fcgi", {"db": "pmc", "retmode": "xml", "id": ids}, store=False)
+            return ET.fromstring(text).findall("article") if text else []
+        except (RuntimeError, OSError, ET.ParseError, ValueError):   # HTTPError is an OSError
+            if len(group) == 1:
+                return []                       # one bad id must not stop the run
+            arts = []
+            for one in group:                   # a bad id in a batch: retry one by one
+                arts += fetch([one])
+            return arts
+
+    for i in range(0, len(pmcids), batch):
+        for art in fetch(pmcids[i:i + batch]):
+            body = art.find("body")
+            pid = _pmcid(art)
+            if pid and body is not None and len("".join(body.itertext())) >= min_body:
+                out[pid] = compact_article(art)
     return out

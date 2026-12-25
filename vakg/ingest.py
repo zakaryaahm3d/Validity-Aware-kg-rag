@@ -75,9 +75,9 @@ CANCER_QUERIES = {
 }
 
 
-def subtopic_query(names):
+def subtopic_query(names, dp="2010:2026"):
     cancers = " OR ".join(CANCER_QUERIES[n] for n in names)
-    return f"{RNA_QUERY} AND ({cancers}) AND 2010:2026[dp] AND pubmed pmc[sb]"
+    return f"{RNA_QUERY} AND ({cancers}) AND {dp}[dp] AND pubmed pmc[sb]"
 
 
 def ingest_corpus(names, out_dir, notices_csv, n_random=150, n_retracted=100, seed=1, fetcher=None):

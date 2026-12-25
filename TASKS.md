@@ -2,13 +2,14 @@
 
 Status: `todo`, `doing`, `review`, `done`. Dates and gates: `docs/PROJECT_GUIDE.md`.
 
-## Blockers and decisions (owner)
-- [x] Network hosts allowed (checked 2026-12-25: NCBI, Europe PMC, OpenAlex, Crossref reachable; GitLab and Semantic Scholar rate-limit).
-- [ ] **GitHub push:** the Claude GitHub App is not installed for the repo, so I cannot push. Install it at https://github.com/apps/claude/installations/select_target or reconnect GitHub in claude.ai settings. Until then, use the bundle.
-- [ ] **Subtopic (provisional):** non-coding RNA in lung, liver, gastric and colorectal cancer (about 19k papers in PMC, about 770 retracted). Confirm or change. See `docs/p1_pilot_report.md`.
-- [ ] **Reviewer:** recruit one biomedical reviewer.
-- [ ] **Model and budget for claim extraction (P3):** which model, what spend cap? I have no model API key in this environment.
-- [ ] **Retraction ground truth:** the plan treats Retraction Watch as ground truth, but it missed 19% of PubMed-flagged retractions. Approve using Retraction Watch plus PubMed links (done) plus Crossref (not yet).
+## Decisions made by the owner (2026-12-25)
+- [x] GitHub App installed; branch pushed; `p1-retraction-loader` merged into `main` (owner approved).
+- [x] **Subtopic:** non-coding RNA in lung, liver, gastric and colorectal cancer, 2010 to 2026, in PubMed Central (18,137 unique papers).
+- [x] **Claim extraction (P3):** open model on the owner's own GPU via Ollama. The agent writes and tests the script; the owner runs it and returns `p3/stats.json` and `p3/check_sample.csv`.
+- [x] **Full download:** started by the agent in the background (resumable). Data lives in the agent's temporary environment, not in the repo; to keep it, run `python -m vakg bulk` on your own computer.
+- [x] **Reviewer:** the owner has one. Sheet 1 is ready (`labelling/`); guide in `docs/annotation_guide.md`.
+- [ ] **Retraction ground truth:** Retraction Watch alone missed 19% of PubMed-flagged retractions, so the agent uses Retraction Watch plus PubMed links. Crossref is not yet added. Confirm.
+- [ ] **Repository is public:** the plan and these files are visible to anyone. Make it private if you worry about being scooped. Never commit the `*_DO_NOT_SHARE.csv` key files (ignored already).
 
 ## Owner tasks
 - [ ] Confirm `docs/definitions.md`
@@ -20,9 +21,9 @@ Status: `todo`, `doing`, `review`, `done`. Dates and gates: `docs/PROJECT_GUIDE.
 ## Agent tasks (details in `docs/TASK_SPECS.md`)
 | Task | Module | Weeks | Status |
 | --- | --- | --- | --- |
-| P1 Corpus and labels | `vakg/retraction.py`, `vakg/sources.py`, `vakg/ingest.py` | 1-2 | review: pipeline works on real data (245-paper pilot, `docs/p1_pilot_report.md`); full 19k download not run yet |
+| P1 Corpus and labels | `vakg/retraction.py`, `vakg/sources.py`, `vakg/ingest.py`, `vakg/bulk.py` | 1-2 | review: full download done, 18,013 papers, 866k citation sentences, 738 retracted (`docs/p1_full_report.md`) |
 | P2 Baselines | `vakg/baselines.py` (new) | 1-2 | todo |
-| P3 Claim extraction pilot | `vakg/extract.py` | 3-4 | todo |
+| P3 Claim extraction pilot | `vakg/extract.py` | 3-4 | script written and tested with a fake model; waits for the owner to run it on a local GPU |
 | P4 Graph and ledger | `vakg/model.py`, `vakg/extract.py` | 3-4 | todo |
 | P5 Propagation | `vakg/propagate.py` | 5-6 | todo |
 | P6 Answering and abstention | `vakg/retrieve.py` | 5-6 | todo |
@@ -48,3 +49,5 @@ Status: `todo`, `doing`, `review`, `done`. Dates and gates: `docs/PROJECT_GUIDE.
 - 2026-12-04: repository skeleton created. Toy-data tests only.
 - 2026-12-25: P1 part (a) done on branch `p1-retraction-loader`: notice loader, ID normalisation, matching, ledger events, reason classes, `rwstats` and `subtopics` commands, 14 tests. A test caught a regex bug (`circ_` names) and it is fixed. Added `docs/ideas.md`; AGENTS.md and task specs rewritten from the agent's side.
 - 2026-12-25 (later): network opened. Real pilot on 245 gastric papers: parsers and matcher work. Found Retraction Watch misses 19% of PubMed-flagged retractions, so added PubMed links as a second source. Implemented I1 to I6 (`vakg/benchmark.py`, `status_intervals`, `retracted_admin`, `cite_link_flags`, poisoning and flip metrics), 25 tests. Fixed: Europe PMC server errors no longer crash a run; failures are cached. Severity order changed so `retracted_admin` outranks `contested`.
+- 2026-12-25 (evening): owner decisions recorded above. Merged `p1-retraction-loader` into `main`. New branch `p1b-bulk-download`: batched NCBI full-text download (20 papers per call, about 1 second), `vakg/bulk.py` (resumable, retracted first), `vakg/extract.py` (local-model claim extraction with exact-sentence check), `vakg/labelling.py` and `docs/annotation_guide.md`. Citation IDs now cover 99.6% of sentences in a 40-paper smoke test (NCBI reference lists), versus 47% from Europe PMC. Fixed: sentence splitter before lowercase gene names; restart-safe resume.
+- 2026-12-25 (05:20): full download finished (numbers in `docs/p1_full_report.md`). Fixed a crash on a bad PMC id (one bad id no longer stops a batch) and sped up claim lookups. Reviewer Sheet 1 regenerated from the full data. Model for P3: see PROJECT notes, owner runs it. Branch `p1b-bulk-download` NOT merged; waiting for owner.
